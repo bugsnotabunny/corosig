@@ -100,10 +100,10 @@ task("tidy-check")
         config.load()
 
         local fixdir = path.join(config.builddir(), "clang-tidy-fixes")
-        task.run("project", {kind = "compile_commands", lsp = "clangd", outputdir = fixdir})
-
         os.tryrm(fixdir)
         os.mkdir(fixdir)
+
+        task.run("project", {kind = "compile_commands", lsp = "clangd", outputdir = fixdir})
 
         local files = {}
         for _, target in pairs(project.targets()) do
