@@ -16,29 +16,41 @@
       };
     };
 
-    gcc.module = { pkgs, ... }: {
+    basic.module = { pkgs, ... }: {
       packages = with pkgs; [
         llvmPackages.bintools
-        gccStdenv
-
         xmake
+        ninja
+        cmake
       ];
     };
 
-    clang.module = { pkgs, ... }: {
-      packages = with pkgs; [
-        llvmPackages.bintools
-        llvmPackages.libcxxClang
-        xmake
-      ];
+    gcc = {
+      extends = [ "basic" ];
+      module = { pkgs, ... }: {
+        packages = with pkgs; [
+          gccStdenv
+        ];
+      };
     };
 
-    codestyle.module = { pkgs, ... }: {
-      packages = with pkgs; [
-        llvmPackages_latest.clang-tools
-        doxygen
-        xmake
-      ];
+    clang = {
+      extends = [ "basic" ];
+      module = { pkgs, ... }: {
+        packages = with pkgs; [
+          llvmPackages.libcxxClang
+        ];
+      };
+    };
+
+    codestyle = {
+      extends = [ "clang" ];
+      module = { pkgs, ... }: {
+        packages = with pkgs; [
+          llvmPackages_latest.clang-tools
+          doxygen
+        ];
+      };
     };
 
     debuggers.module = { pkgs, ... }: {
