@@ -265,15 +265,16 @@ std::optional<Ipv6Addr> Ipv6Addr::parse_regular(std::string_view addr) noexcept 
       ++back_groups;
     }
 
-    size_t expanded_zero_groups = expansion_buf.size() - front_res->groups - back_groups;
+    size_t total_parsed_groups = front_res->groups + back_groups;
+    if (total_parsed_groups > expansion_buf.size()) {
+      return std::nullopt;
+    }
+
+    size_t expanded_zero_groups = expansion_buf.size() - total_parsed_groups;
     std::shift_right(expansion_buf.begin() + front_res->groups,
                      expansion_buf.end(),
                      static_cast<ptrdiff_t>(expanded_zero_groups));
     std::fill_n(expansion_buf.begin() + front_res->groups, expanded_zero_groups, 0);
-
-    if (front_res->groups + back_groups >= expansion_buf.size()) {
-      return std::nullopt;
-    }
   }
   if ((!front_res->has_met_compressor && front_res->groups != expansion_buf.size()) ||
       !addr.empty()) {
