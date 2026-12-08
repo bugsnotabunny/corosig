@@ -23,7 +23,7 @@ COROSIG_SIGHANDLER_TEST_CASE("PipePair read/write roundtrip") {
     COROSIG_REQUIRE(written == MSG.size());
 
     std::array<char, MSG.size()> buf;
-    COROSIG_CO_TRY(size_t read, co_await pipes.read.read(r, buf));
+    COROSIG_CO_TRY(size_t read, co_await pipes.read.read_exact(r, buf));
     COROSIG_REQUIRE(std::string_view{buf.begin(), read} == MSG);
 
     co_return 10;

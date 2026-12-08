@@ -28,7 +28,7 @@ Fut<void, Error<AllocationError, SyscallError>> run_echo_server(Reactor &r,
   TcpSocket client = std::move(ar.incoming_connection);
   std::array<char, 1024> buf;
   while (true) {
-    COROSIG_CO_TRY(size_t n, co_await client.read_some(r, buf));
+    COROSIG_CO_TRY(size_t n, co_await client.read(r, buf));
     if (n <= 0) {
       break;
     }
@@ -85,7 +85,7 @@ COROSIG_SIGHANDLER_TEST_CASE("TcpSocket write/read roundtrip") {
     COROSIG_REQUIRE(written == MSG.size());
 
     std::array<char, MSG.size()> buf;
-    COROSIG_CO_TRY(auto read, co_await sock.read(r, buf));
+    COROSIG_CO_TRY(auto read, co_await sock.read_exact(r, buf));
     COROSIG_REQUIRE(std::string_view{buf.begin(), read} == MSG);
 
     sock.close();
@@ -125,7 +125,7 @@ COROSIG_SIGHANDLER_TEST_CASE("TcpSocket move semantics") {
     constexpr static std::string_view MSG = "move_test";
     COROSIG_CO_TRYV(co_await sock2.write_some(r, MSG));
     std::array<char, MSG.size()> buf{};
-    COROSIG_CO_TRYV(co_await sock2.read(r, buf));
+    COROSIG_CO_TRYV(co_await sock2.read_exact(r, buf));
 
     sock2.close();
     COROSIG_REQUIRE(co_await std::move(server_finished));
@@ -150,7 +150,7 @@ COROSIG_SIGHANDLER_TEST_CASE("TcpSocket move assignment") {
     constexpr static std::string_view MSG = "move_assign_test";
     COROSIG_CO_TRYV(co_await sock2.write_some(r, MSG));
     std::array<char, MSG.size()> buf{};
-    COROSIG_CO_TRY(auto read, co_await sock2.read(r, buf));
+    COROSIG_CO_TRY(auto read, co_await sock2.read_exact(r, buf));
     COROSIG_REQUIRE(std::string_view{buf.begin(), read} == MSG);
 
     sock2.close();
@@ -230,7 +230,7 @@ COROSIG_SIGHANDLER_TEST_CASE("TcpSocket downcast from StreamSocket preserves soc
     constexpr static std::string_view MSG = "downcast";
     COROSIG_CO_TRYV(co_await sock.write_some(r, MSG));
     std::array<char, MSG.size()> buf{};
-    COROSIG_CO_TRY(auto read, co_await sock.read(r, buf));
+    COROSIG_CO_TRY(auto read, co_await sock.read_exact(r, buf));
     COROSIG_REQUIRE(std::string_view{buf.begin(), read} == MSG);
 
     sock.close();
@@ -253,7 +253,7 @@ COROSIG_SIGHANDLER_TEST_CASE("TcpSocket is usable through StreamSocket interface
     COROSIG_REQUIRE(written == MSG.size());
 
     std::array<char, MSG.size()> buf{};
-    COROSIG_CO_TRY(auto read, co_await sock.read(r, buf));
+    COROSIG_CO_TRY(auto read, co_await sock.read_exact(r, buf));
     COROSIG_REQUIRE(std::string_view{buf.begin(), read} == MSG);
 
     COROSIG_CO_TRY(auto sock_addr, sock.address());

@@ -38,7 +38,7 @@ namespace corosig {
 Fut<size_t, Error<AllocationError, SyscallError>> read_dev_urandom(Reactor &r,
                                                                    std::span<char> out) noexcept {
   COROSIG_CO_TRY(auto dev_random, co_await File::open(r, "/dev/urandom"));
-  COROSIG_CO_TRY(auto bytes_read, co_await dev_random.read(r, out));
+  COROSIG_CO_TRY(auto bytes_read, co_await dev_random.read_exact(r, out));
   co_return bytes_read;
 }
 

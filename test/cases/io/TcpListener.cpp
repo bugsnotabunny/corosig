@@ -112,7 +112,7 @@ COROSIG_SIGHANDLER_TEST_CASE("TcpListener accept and exchange data") {
       COROSIG_REQUIRE(written.value() == CLIENT_MSG.size());
 
       std::array<char, 64> client_buf;
-      auto client_read = co_await client.read_some(r, client_buf);
+      auto client_read = co_await client.read(r, client_buf);
       COROSIG_REQUIRE(client_read);
       COROSIG_REQUIRE(std::string_view{client_buf.begin(), client_read.value()} == SERVER_MSG);
       co_return Ok{};
@@ -121,7 +121,7 @@ COROSIG_SIGHANDLER_TEST_CASE("TcpListener accept and exchange data") {
     COROSIG_CO_TRY(auto ar, co_await listener.accept(r));
 
     std::array<char, 64> server_buf;
-    COROSIG_CO_TRY(auto read, co_await ar.incoming_connection.read_some(r, server_buf));
+    COROSIG_CO_TRY(auto read, co_await ar.incoming_connection.read(r, server_buf));
     COROSIG_REQUIRE(std::string_view{server_buf.begin(), read} == CLIENT_MSG);
 
     COROSIG_CO_TRYV(co_await ar.incoming_connection.write(r, SERVER_MSG));
@@ -151,7 +151,7 @@ COROSIG_SIGHANDLER_TEST_CASE("TcpListener accept multiple connections") {
       COROSIG_CO_TRYV(co_await client.write(r, MSG));
 
       std::array<char, 64> client_buf;
-      auto client_read = co_await client.read_some(r, client_buf);
+      auto client_read = co_await client.read(r, client_buf);
       COROSIG_REQUIRE(client_read);
       COROSIG_REQUIRE(std::string_view{client_buf.begin(), client_read.value()} == "response");
 
@@ -167,7 +167,7 @@ COROSIG_SIGHANDLER_TEST_CASE("TcpListener accept multiple connections") {
       COROSIG_REQUIRE(server.incoming_connection.underlying_handle() >= 0);
 
       std::array<char, 64> buf{};
-      COROSIG_CO_TRY(auto read, co_await server.incoming_connection.read_some(r, buf));
+      COROSIG_CO_TRY(auto read, co_await server.incoming_connection.read(r, buf));
       COROSIG_REQUIRE(std::string_view{buf.begin(), read} == "test");
 
       COROSIG_CO_TRYV(co_await server.incoming_connection.write(r, "response"));

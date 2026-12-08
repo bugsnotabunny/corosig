@@ -126,7 +126,7 @@ private:
   }
 
   Fut<void, Error<AllocationError, SyscallError>> read_to_free_buffer(Reactor &r) noexcept {
-    COROSIG_CO_TRY(size_t bytes_read, co_await m_input.read(r, get_free_buffer()));
+    COROSIG_CO_TRY(size_t bytes_read, co_await m_input.read_exact(r, get_free_buffer()));
     m_used_buffer += bytes_read;
     co_return Ok{};
   }

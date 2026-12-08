@@ -63,7 +63,7 @@ TEST_CASE("Read file contents") {
       COROSIG_CO_TRY(auto file, co_await File::open(r, g_temp_test_file, File::OpenFlags::RDONLY));
 
       std::array<char, 16> buf;
-      COROSIG_CO_TRY(size_t read, co_await file.read(r, buf));
+      COROSIG_CO_TRY(size_t read, co_await file.read_exact(r, buf));
       COROSIG_REQUIRE(read == 6u);
       COROSIG_REQUIRE(std::string_view{buf.begin(), read} == "abc123");
       co_return Ok();

@@ -165,7 +165,7 @@ COROSIG_SIGHANDLER_TEST_CASE("UnixStreamSocket write/read roundtrip") {
     COROSIG_REQUIRE(::write(peer, MSG.data(), MSG.size()) == static_cast<ssize_t>(MSG.size()));
 
     std::array<char, MSG.size()> buf{};
-    COROSIG_CO_TRY(auto read, co_await sock.read(r, buf));
+    COROSIG_CO_TRY(auto read, co_await sock.read_exact(r, buf));
     COROSIG_REQUIRE(read == MSG.size());
     COROSIG_REQUIRE(std::string_view{buf.data(), read} == MSG);
 
@@ -187,7 +187,7 @@ COROSIG_SIGHANDLER_TEST_CASE("UnixStreamSocket read returns 0 on EOF") {
     ::close(peer);
 
     std::array<char, 16> buf{};
-    COROSIG_CO_TRY(auto read, co_await sock.read_some(r, buf));
+    COROSIG_CO_TRY(auto read, co_await sock.read(r, buf));
     COROSIG_REQUIRE(read == 0);
 
     co_return Ok{};

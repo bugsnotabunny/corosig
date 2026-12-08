@@ -40,7 +40,7 @@ void benchmark_body(std::span<char> mem, size_t num_connections) {
     }
 
     std::array<char, MESSAGE.size()> response_buf;
-    auto read_opt = co_await client.read(r, response_buf);
+    auto read_opt = co_await client.read_exact(r, response_buf);
     if (!read_opt) {
       FAIL(read_opt.error().description());
     }
@@ -48,7 +48,7 @@ void benchmark_body(std::span<char> mem, size_t num_connections) {
 
   constexpr static auto SERVER_TASK = [](Reactor &r, TcpSocket server) -> BackgroundTask {
     std::array<char, MESSAGE.size()> request_buf;
-    auto read_opt = co_await server.read(r, request_buf);
+    auto read_opt = co_await server.read_exact(r, request_buf);
     if (!read_opt) {
       FAIL(read_opt.error().description());
     }

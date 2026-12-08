@@ -33,7 +33,7 @@ COROSIG_SIGHANDLER_TEST_CASE("PollEvent CAN_READ awaits until data available") {
 
     // Verify we can now read the data
     std::array<char, 9> buf;
-    COROSIG_CO_TRY(size_t read, co_await pipes.read.read(r, buf));
+    COROSIG_CO_TRY(size_t read, co_await pipes.read.read_exact(r, buf));
     COROSIG_REQUIRE(read == 9);
 
     co_return Ok(42);

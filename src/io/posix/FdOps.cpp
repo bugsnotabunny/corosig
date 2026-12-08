@@ -26,11 +26,11 @@ static_assert(false, "Platform-specific file included on wrong platform");
 namespace corosig::os::posix {
 
 Fut<size_t, Error<AllocationError, SyscallError>>
-read(Reactor &, int fd, std::span<char> buf) noexcept {
+read_exact(Reactor &, int fd, std::span<char> buf) noexcept {
   size_t read = 0;
   while (read < buf.size()) {
     co_await PollEvent{fd, PollEventExpectance::CAN_READ};
-    Result current_read = try_read_some(fd, buf.subspan(read));
+    Result current_read = try_read(fd, buf.subspan(read));
     if (current_read.is_ok()) {
       size_t value = current_read.value();
       if (value == 0) {
@@ -47,12 +47,12 @@ read(Reactor &, int fd, std::span<char> buf) noexcept {
 }
 
 Fut<size_t, Error<AllocationError, SyscallError>>
-read_some(Reactor &, int fd, std::span<char> buf) noexcept {
+read(Reactor &, int fd, std::span<char> buf) noexcept {
   co_await PollEvent{fd, PollEventExpectance::CAN_READ};
-  co_return try_read_some(fd, buf);
+  co_return try_read(fd, buf);
 }
 
-Result<size_t, SyscallError> try_read_some(int fd, std::span<char> buf) noexcept {
+Result<size_t, SyscallError> try_read(int fd, std::span<char> buf) noexcept {
   ssize_t n = ::read(fd, buf.data(), buf.size());
   if (n == -1) {
     return Failure{SyscallError::current()};
