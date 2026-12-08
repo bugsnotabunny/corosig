@@ -75,20 +75,20 @@ sighandler_impl(corosig::Reactor &r, int) noexcept {
   COROSIG_CO_TRY(auto connection,
                  co_await TcpSocket::connect(r, addr.address.to_sockaddr(HTTP_PORT)));
 
-  COROSIG_CO_TRYV(co_await connection.write(r, "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"));
+  COROSIG_CO_TRYV(co_await connection.write(
+      r, "GET / HTTP/1.1\r\nConnection: close\r\nHost: example.com\r\n\r\n"));
 
+  std::array<char, 512> response_buf;
+  COROSIG_CO_TRY(size_t response_bytes, co_await connection.read(r, response_buf));
   COROSIG_CO_TRYV(co_await log(r, "Received an answer from {}:\n", WEBSITE_NAME));
 
-  while (true) {
-    std::array<char, 512> response_buf;
-    COROSIG_CO_TRY(size_t response_bytes, co_await connection.read(r, response_buf));
-    if (response_bytes == 0) {
-      break;
-    }
-
+  while (response_bytes != 0) {
     COROSIG_CO_TRYV(
         co_await STDOUT.write(r, std::string_view{response_buf.data(), response_bytes}));
+
+    COROSIG_CO_TRY(response_bytes, co_await connection.read(r, response_buf));
   }
+
   COROSIG_CO_TRYV(co_await STDOUT.write(r, "\n"));
 
   co_return Ok{};

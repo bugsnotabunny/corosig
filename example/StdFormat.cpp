@@ -32,7 +32,7 @@ sighandler(corosig::Reactor &r, int signal) noexcept {
 
 int main(int, char **) {
   try {
-    corosig::set_sighandler<1024, sighandler>(SIGFPE);
+    corosig::set_sighandler<1024 * 2, sighandler>(SIGFPE);
     ::raise(SIGFPE);
     return EXIT_SUCCESS;
   } catch (std::exception const &) {
