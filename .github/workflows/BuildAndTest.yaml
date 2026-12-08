@@ -22,7 +22,7 @@ jobs:
         toolchain: [clang, gcc]
 
     env:
-      SHELL: --profile caches --profile ${{ matrix.toolchain }}
+      DEVENV_PROFILES: --profile caches --profile ${{ matrix.toolchain }}
 
     defaults:
       run:
