@@ -11,18 +11,18 @@
 
 namespace corosig {
 
+Fut<size_t, Error<AllocationError, SyscallError>>
+StdIn::read_exact(Reactor &r, std::span<char> buf) const noexcept {
+  return os::posix::read_exact(r, m_fd, buf);
+}
+
 Fut<size_t, Error<AllocationError, SyscallError>> StdIn::read(Reactor &r,
                                                               std::span<char> buf) const noexcept {
   return os::posix::read(r, m_fd, buf);
 }
 
-Fut<size_t, Error<AllocationError, SyscallError>>
-StdIn::read_some(Reactor &r, std::span<char> buf) const noexcept {
-  return os::posix::read_some(r, m_fd, buf);
-}
-
-Result<size_t, SyscallError> StdIn::try_read_some(std::span<char> buf) const noexcept {
-  return os::posix::try_read_some(m_fd, buf);
+Result<size_t, SyscallError> StdIn::try_read(std::span<char> buf) const noexcept {
+  return os::posix::try_read(m_fd, buf);
 }
 
 Fut<size_t, Error<AllocationError, SyscallError>>

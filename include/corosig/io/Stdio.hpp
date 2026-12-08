@@ -90,18 +90,18 @@ public:
   /// @brief Read bytes into buffer until it is full
   /// @returns 0 bytes read if EOF was reached
   /// @returns Number of bytes read or a syscall error
-  Fut<size_t, Error<AllocationError, SyscallError>> read(Reactor &, std::span<char>) const noexcept;
+  Fut<size_t, Error<AllocationError, SyscallError>> read_exact(Reactor &,
+                                                               std::span<char>) const noexcept;
 
   /// @brief Read bytes into buffer
   /// @returns 0 bytes read if EOF was reached
   /// @returns Number of bytes read or a syscall error
-  Fut<size_t, Error<AllocationError, SyscallError>> read_some(Reactor &,
-                                                              std::span<char>) const noexcept;
+  Fut<size_t, Error<AllocationError, SyscallError>> read(Reactor &, std::span<char>) const noexcept;
 
   /// @brief Read bytes into buffer if input is read-ready
   /// @returns 0 bytes read if EOF was reached
   /// @returns Number of bytes read or a syscall error
-  Result<size_t, SyscallError> try_read_some(std::span<char>) const noexcept;
+  Result<size_t, SyscallError> try_read(std::span<char>) const noexcept;
 
   /// @brief Get OS-specific underlying handle
   [[nodiscard]] os::Handle underlying_handle() const noexcept;

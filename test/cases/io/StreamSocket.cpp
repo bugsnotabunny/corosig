@@ -157,7 +157,7 @@ COROSIG_SIGHANDLER_TEST_CASE("StreamSocket write_some/read_some roundtrip") {
     COROSIG_REQUIRE(::write(pair.peer, MSG.data(), MSG.size()) == static_cast<ssize_t>(MSG.size()));
 
     std::array<char, MSG.size()> buf{};
-    COROSIG_CO_TRY(auto read, co_await sock.read_some(r, buf));
+    COROSIG_CO_TRY(auto read, co_await sock.read(r, buf));
     COROSIG_REQUIRE(read == MSG.size());
     COROSIG_REQUIRE(std::string_view{buf.data(), read} == MSG);
 
@@ -262,7 +262,7 @@ COROSIG_SIGHANDLER_TEST_CASE("StreamSocket read returns 0 on EOF") {
     pair.peer = -1;
 
     std::array<char, 16> buf{};
-    COROSIG_CO_TRY(auto read_some, co_await sock.read_some(r, buf));
+    COROSIG_CO_TRY(auto read_some, co_await sock.read(r, buf));
     COROSIG_REQUIRE(read_some == 0);
 
     COROSIG_CO_TRY(auto read, co_await sock.read(r, buf));
@@ -306,7 +306,7 @@ COROSIG_SIGHANDLER_TEST_CASE("StreamSocket read_some returns less than buffer si
     COROSIG_REQUIRE(::write(pair.peer, MSG.data(), MSG.size()) == static_cast<ssize_t>(MSG.size()));
 
     std::array<char, 64> buf{};
-    COROSIG_CO_TRY(auto read, co_await sock.read_some(r, buf));
+    COROSIG_CO_TRY(auto read, co_await sock.read(r, buf));
     COROSIG_REQUIRE(read == MSG.size());
     COROSIG_REQUIRE(std::string_view{buf.data(), read} == MSG);
 

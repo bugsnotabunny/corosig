@@ -14,18 +14,18 @@ StreamSocket::~StreamSocket() {
   close();
 }
 
+Fut<size_t, Error<AllocationError, SyscallError>>
+StreamSocket::read_exact(Reactor &r, std::span<char> buf) noexcept {
+  return os::posix::read_exact(r, m_fd.value, buf);
+}
+
 Fut<size_t, Error<AllocationError, SyscallError>> StreamSocket::read(Reactor &r,
                                                                      std::span<char> buf) noexcept {
   return os::posix::read(r, m_fd.value, buf);
 }
 
-Fut<size_t, Error<AllocationError, SyscallError>>
-StreamSocket::read_some(Reactor &r, std::span<char> buf) noexcept {
-  return os::posix::read_some(r, m_fd.value, buf);
-}
-
 Result<size_t, SyscallError> StreamSocket::try_read_some(std::span<char> buf) noexcept {
-  return os::posix::try_read_some(m_fd.value, buf);
+  return os::posix::try_read(m_fd.value, buf);
 }
 
 Fut<size_t, Error<AllocationError, SyscallError>>

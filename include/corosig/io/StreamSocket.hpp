@@ -39,12 +39,12 @@ public:
   /// @brief Read bytes into buffer until it is full
   /// @returns 0 bytes read if EOF was reached
   /// @returns Number of bytes read or a syscall error
-  Fut<size_t, Error<AllocationError, SyscallError>> read(Reactor &, std::span<char>) noexcept;
+  Fut<size_t, Error<AllocationError, SyscallError>> read_exact(Reactor &, std::span<char>) noexcept;
 
   /// @brief Read bytes into buffer
   /// @returns 0 bytes read if EOF was reached
   /// @returns Number of bytes read or a syscall error
-  Fut<size_t, Error<AllocationError, SyscallError>> read_some(Reactor &, std::span<char>) noexcept;
+  Fut<size_t, Error<AllocationError, SyscallError>> read(Reactor &, std::span<char>) noexcept;
 
   /// @brief Read bytes into buffer if socket is read-ready
   /// @returns 0 bytes read if EOF was reached
