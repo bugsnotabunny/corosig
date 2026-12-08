@@ -36,7 +36,7 @@ jobs:
         run: xmake format -ne
 
       - name: configure project
-        run: xmake config --toolchain=clang --mode=asan -y
+        run: xmake config --toolchain=clang --mode=debug -y
 
       - name: clang-tidy checks
         run: xmake tidy-check
