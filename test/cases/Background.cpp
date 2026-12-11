@@ -5,7 +5,6 @@
 #include "corosig/Result.hpp"
 #include "corosig/Sleep.hpp"
 #include "corosig/Yield.hpp"
-#include "corosig/container/Allocator.hpp"
 #include "corosig/io/Pipe.hpp"
 #include "corosig/reactor/Reactor.hpp"
 #include "corosig/testing/Signals.hpp"

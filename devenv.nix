@@ -17,8 +17,9 @@
     };
 
     basic.module = { pkgs, ... }: {
+      hardeningDisable = [ "fortify" ];
       packages = with pkgs; [
-        llvmPackages.bintools
+        llvmPackages_latest.bintools
         xmake
         ninja
         cmake
@@ -29,7 +30,7 @@
       extends = [ "basic" ];
       module = { pkgs, ... }: {
         packages = with pkgs; [
-          gccStdenv
+          gcc_latest
         ];
       };
     };
@@ -38,7 +39,8 @@
       extends = [ "basic" ];
       module = { pkgs, ... }: {
         packages = with pkgs; [
-          llvmPackages.libcxxClang
+          llvmPackages_latest.libcxxClang
+          llvmPackages_latest.compiler-rt
         ];
       };
     };
