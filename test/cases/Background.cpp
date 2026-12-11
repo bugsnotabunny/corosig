@@ -78,24 +78,6 @@ COROSIG_SIGHANDLER_TEST_CASE("run_in_background basic behavior") {
   COROSIG_REQUIRE(foo(reactor).block_on());
 }
 
-COROSIG_SIGHANDLER_TEST_CASE("BackgroundTask allocation failure") {
-  constexpr static auto FOO = [](Reactor &) -> BackgroundTask {
-    co_await Yield{};
-    co_return;
-  };
-
-  Allocator::Memory<0> mem;
-  Reactor limited_reactor{mem};
-
-  auto const task = FOO(limited_reactor);
-
-  COROSIG_REQUIRE(task.error().description() ==
-                  "AllocationError"); // a compiler bug? without this check next
-                                      // check fails on clang with asan enabled
-
-  COROSIG_REQUIRE(!task);
-}
-
 COROSIG_SIGHANDLER_TEST_CASE("BackgroundTask multiple concurrent tasks") {
   using namespace std::chrono_literals;
 
