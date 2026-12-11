@@ -20,6 +20,16 @@ jobs:
             "--mode=minsizerel",
           ]
         toolchain: [clang, gcc]
+        exclude:
+          - os: macos-latest
+            toolchain: gcc
+            config: "--mode=debug --asan=y"
+          - os: macos-latest
+            toolchain: gcc
+            config: "--mode=debug --tsan=y"
+          - os: macos-latest
+            toolchain: gcc
+            config: "--mode=minsizerel"
 
     env:
       DEVENV_PROFILES: --profile caches --profile ${{ matrix.toolchain }}
