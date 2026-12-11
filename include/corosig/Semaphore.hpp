@@ -10,6 +10,8 @@
 #include <cassert>
 #include <coroutine>
 #include <cstddef>
+#include <functional>
+#include <new>
 #include <optional>
 
 namespace corosig {
@@ -17,8 +19,31 @@ namespace corosig {
 /// @brief Synchronization primitive which helps to limit application parallelism which is usefull
 ///        to avoid resources exhaustion
 struct Semaphore {
+  struct BaseAwaiter : CoroListNode {
+    BaseAwaiter(Semaphore &semaphore, size_t units) noexcept;
 
+    BaseAwaiter(BaseAwaiter const &) = delete;
+    BaseAwaiter(BaseAwaiter &&) = delete;
+    BaseAwaiter &operator=(BaseAwaiter const &) = delete;
+    BaseAwaiter &operator=(BaseAwaiter &&) = delete;
+
+    ~BaseAwaiter() override = default;
+
+    /// @brief Resume underlying coroutine
+    void resume_coro() noexcept override;
+
+    [[nodiscard]] bool await_ready() noexcept;
+    void await_suspend(std::coroutine_handle<> h) noexcept;
+
+    Semaphore &semaphore;
+    size_t units;
+    std::coroutine_handle<> waiting_coro = nullptr;
+  };
+
+public:
   /// @brief Releases acquired units from semaphore when destroyed
+  /// @warning Moving the semaphore while one of its holders is alive is unsafe: the holder frees
+  ///          units back into the semaphore object it was acquired from, not the moved-to one
   struct Holder {
     Holder(Holder const &) = delete;
     Holder(Holder &&) = default;
@@ -47,28 +72,37 @@ struct Semaphore {
   /// @brief   Awaits for specified units count to become available in semaphore
   /// @warning Methods within this type are not really intended to be called directly in user code.
   ///          Prefer sticking to just operator co_await
-  struct [[nodiscard("forgot to await?")]] HolderAwaiter : CoroListNode {
-    HolderAwaiter(HolderAwaiter const &) = delete;
-    HolderAwaiter(HolderAwaiter &&) = delete;
-    HolderAwaiter &operator=(HolderAwaiter const &) = delete;
-    HolderAwaiter &operator=(HolderAwaiter &&) = delete;
-
+  /// @warning Moving the semaphore while such awaiter is alive or suspended on it is unsafe: the
+  ///          resulting holder would refer to the moved-from semaphore
+  struct [[nodiscard("forgot to await?")]] HolderAwaiter : private BaseAwaiter {
     ~HolderAwaiter() override = default;
 
-    /// @brief Resume underlying coroutine
-    void resume_coro() noexcept override;
+    using BaseAwaiter::resume_coro;
 
-    [[nodiscard]] bool await_ready() noexcept;
-    void await_suspend(std::coroutine_handle<> h) noexcept;
+    using BaseAwaiter::await_ready;
+    using BaseAwaiter::await_suspend;
     [[nodiscard]] Holder await_resume() const noexcept;
 
   private:
     friend Semaphore;
-    HolderAwaiter(Semaphore &semaphore, size_t units) noexcept;
+    using BaseAwaiter::BaseAwaiter;
+  };
 
-    Semaphore &m_semaphore;
-    size_t m_units;
-    std::coroutine_handle<> m_waiting_coro = nullptr;
+  /// @brief   Awaits for specified units count to become available in semaphore
+  /// @warning Methods within this type are not really intended to be called directly in user code.
+  ///          Prefer sticking to just operator co_await
+  struct [[nodiscard("forgot to await?")]] TakeAwaiter : private BaseAwaiter {
+    ~TakeAwaiter() override = default;
+
+    using BaseAwaiter::resume_coro;
+
+    using BaseAwaiter::await_ready;
+    using BaseAwaiter::await_suspend;
+    void await_resume() const noexcept;
+
+  private:
+    friend Semaphore;
+    using BaseAwaiter::BaseAwaiter;
   };
 
   /// @brief Construct a semaphore with given reactor to schedule tasks with and specified amount of
@@ -76,9 +110,10 @@ struct Semaphore {
   Semaphore(Reactor &, size_t max_parallelism) noexcept;
 
   Semaphore(Semaphore const &) = delete;
-  Semaphore(Semaphore &&) = delete;
   Semaphore &operator=(Semaphore const &) = delete;
-  Semaphore &operator=(Semaphore &&) = delete;
+
+  Semaphore(Semaphore &&) noexcept = default;
+  Semaphore &operator=(Semaphore &&) noexcept = default;
 
   ~Semaphore();
 
@@ -98,17 +133,27 @@ struct Semaphore {
   /// @brief Await for specified units count to become available in semaphore
   [[nodiscard]] HolderAwaiter hold(size_t units) noexcept;
 
+  /// @brief Immediately take specified units count or return false if such amount is not
+  ///        available right now. Taken units shall be released manually via free()
+  [[nodiscard]] bool try_take(size_t units) noexcept;
+
+  /// @brief Await for specified units count to become available in semaphore. Taken units shall
+  ///        be released manually via free()
+  [[nodiscard]] TakeAwaiter take(size_t units) noexcept;
+
+  /// @brief Release specified units count back to semaphore, waking up pending waiters if possible
+  void free(size_t units) noexcept;
+
 private:
   void take_units(size_t units) noexcept;
-  void free_units(size_t units) noexcept;
 
   using waiters_queue_type =
-      boost::intrusive::list<HolderAwaiter, boost::intrusive::constant_time_size<false>>;
+      boost::intrusive::list<BaseAwaiter, boost::intrusive::constant_time_size<false>>;
 
-  size_t m_max_parallelism;
-  size_t m_current_parallelism = 0;
+  SetDefaultOnMove<size_t, 0> m_max_parallelism;
+  SetDefaultOnMove<size_t, 0> m_current_parallelism;
   waiters_queue_type m_waiters;
-  Reactor &m_reactor;
+  std::reference_wrapper<Reactor> m_reactor;
 };
 
 } // namespace corosig
