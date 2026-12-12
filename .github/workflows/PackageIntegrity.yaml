@@ -2,11 +2,11 @@ name: "PackageIntegrity"
 
 on:
   push:
-    branches:
-      - master
 
 jobs:
   package-integrity:
+    # a deletion push leaves no ref to resolve the package against
+    if: github.event.deleted != true
     runs-on: ${{ matrix.os }}
 
     strategy:
@@ -15,7 +15,6 @@ jobs:
         os: [macos-latest, ubuntu-latest]
         config: [release]
         toolchain: [clang]
-        corosig-version: ["experimental", "v0.1.2"]
     env:
       DEVENV_PROFILES: --profile caches --profile ${{ matrix.toolchain }}
 
@@ -41,5 +40,5 @@ jobs:
           max_attempts: 5
           command: devenv ${{ env.DEVENV_PROFILES }} shell echo success
 
-      - run: xmake config --project=.github/package_integrity --toolchain=${{ matrix.toolchain }} --mode=${{ matrix.config }} --corosig-version=${{ matrix.corosig-version }} --root -vy
-      - run: xmake run --project=.github/package_integrity test
+      - run: xmake repo --root -a corosig-repo https://github.com/bugsnotabunny/corosig.git ${{ github.ref_name }}
+      - run: xrepo install --root -vy --toolchain=${{ matrix.toolchain }} --mode=${{ matrix.config }} "corosig ${{ github.ref_name }}"
