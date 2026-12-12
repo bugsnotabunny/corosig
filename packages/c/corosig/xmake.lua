@@ -18,4 +18,37 @@ package("corosig")
 
     on_test(function (package)
         assert(package:has_cxxincludes("corosig/Sighandler.hpp", {configs = {languages = "cxx20"}}))
+
+        -- the snippet defines main(), so xmake compiles it verbatim and tryrun uses its exit code
+        assert(package:check_cxxsnippets({test = [[
+            #include "corosig/Coro.hpp"
+            #include "corosig/Sighandler.hpp"
+            #include "corosig/io/Stdio.hpp"
+            #include "corosig/reactor/Reactor.hpp"
+
+            #include <csignal>
+            #include <cstdlib>
+            #include <exception>
+
+            namespace {
+
+            bool sighandler_called = false;
+
+            corosig::Fut<void> sighandler(corosig::Reactor &, int) noexcept {
+              sighandler_called = true;
+              return corosig::Fut<void>::make_ready(corosig::Ok{});
+            }
+
+            } // namespace
+
+            int main(int, char **) {
+              try {
+                corosig::set_sighandler<1024 * 2, sighandler>(SIGFPE);
+                ::raise(SIGFPE);
+                return sighandler_called ? EXIT_SUCCESS : EXIT_FAILURE;
+              } catch (std::exception const &) {
+                return EXIT_FAILURE;
+              }
+            }
+        ]]}, {tryrun = true, configs = {languages = "cxx20"}}))
     end)

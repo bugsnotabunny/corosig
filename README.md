@@ -26,8 +26,6 @@ add_requires("corosig v0.1.2", { external = true })
 add_requireconfs("corosig.boost", { override = true, version = "1.90.0" })
 ```
 
-More complete example may be found [here](./.github/package_integrity)
-
 If you are using anything other then xmake, following commands will generate you code for target build system:
 
 ```shell
