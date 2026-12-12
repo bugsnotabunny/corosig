@@ -5,7 +5,6 @@ package("corosig")
 
     add_urls("https://github.com/bugsnotabunny/corosig.git")
 
-    add_versions("experimental", "master")
     add_versions("v0.1.0", "v0.1.0")
     add_versions("v0.1.1", "v0.1.1")
     add_versions("v0.1.2", "v0.1.2")
