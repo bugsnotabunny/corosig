@@ -74,6 +74,9 @@ target("corosig")
     end)
 target_end()
 
+if has_config("examples") then
+    add_requires("cxxopts 3.3.1")
+end
 
 if has_config("tests") or has_config("benchmarks") then
     add_requires("catch2 3.16.0")
@@ -183,5 +186,6 @@ for _, file in ipairs(os.files("example/**.cpp")) do
         set_kind("binary")
         add_deps("corosig")
         add_files(file)
+        add_packages("cxxopts")
     target_end()
 end
