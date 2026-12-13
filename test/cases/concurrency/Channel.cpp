@@ -1,4 +1,4 @@
-#include "corosig/Channel.hpp"
+#include "corosig/concurrency/Channel.hpp"
 
 #include "corosig/Coro.hpp"
 #include "corosig/reactor/Reactor.hpp"

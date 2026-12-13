@@ -2,8 +2,8 @@
 
 #include "corosig/Clock.hpp"
 #include "corosig/Coro.hpp"
-#include "corosig/Parallel.hpp"
 #include "corosig/Result.hpp"
+#include "corosig/concurrency/Parallel.hpp"
 #include "corosig/reactor/Reactor.hpp"
 #include "corosig/testing/Signals.hpp"
 
