@@ -40,5 +40,13 @@ jobs:
           max_attempts: 5
           command: devenv ${{ env.DEVENV_PROFILES }} shell echo success
 
-      - run: xmake repo --root -a corosig-repo https://github.com/bugsnotabunny/corosig.git ${{ github.ref_name }}
-      - run: xrepo install --root -vy --toolchain=${{ matrix.toolchain }} --mode=${{ matrix.config }} "corosig ${{ github.ref_name }}"
+      # the README recipe, verbatim, in a throwaway project. Note that add_repositories must be at
+      # the root scope: appending it to a generated xmake.lua would land it inside target() and
+      # xmake refuses with "repositories() cannot be called in target()".
+      # kept in a single step so the registration cannot be lost between steps
+      - name: consumer project install
+        env:
+          COROSIG_REF: ${{ github.ref_name }}
+        run: |
+          # configuring installs the package, and installing runs its on_test self-check
+          xmake config --project="$project" --root -c -vy --toolchain=${{ matrix.toolchain }} --mode=${{ matrix.config }}
