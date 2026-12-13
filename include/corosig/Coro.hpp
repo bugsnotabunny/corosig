@@ -239,6 +239,7 @@ struct [[nodiscard("forgot to await?")]] Fut {
       void *addr = m_handle.address();
       bool needs_dealloc = promise().m_needs_dealloc;
       m_handle.destroy();
+      m_handle = nullptr;
       if (needs_dealloc) {
         reactor.allocator().deallocate(addr);
       }
