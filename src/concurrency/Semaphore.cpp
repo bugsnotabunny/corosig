@@ -1,4 +1,4 @@
-#include "corosig/Semaphore.hpp"
+#include "corosig/concurrency/Semaphore.hpp"
 
 #include "corosig/reactor/Reactor.hpp"
 

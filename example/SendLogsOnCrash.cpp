@@ -8,9 +8,9 @@
 
 #include "corosig/Coro.hpp"
 #include "corosig/ErrorTypes.hpp"
-#include "corosig/Parallel.hpp"
 #include "corosig/Result.hpp"
 #include "corosig/Sighandler.hpp"
+#include "corosig/concurrency/Parallel.hpp"
 #include "corosig/io/File.hpp"
 #include "corosig/io/Sockaddr.hpp"
 #include "corosig/io/Stdio.hpp"

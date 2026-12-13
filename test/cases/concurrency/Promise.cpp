@@ -1,4 +1,4 @@
-#include "corosig/Promise.hpp"
+#include "corosig/concurrency/Promise.hpp"
 
 #include "corosig/Coro.hpp"
 #include "corosig/ErrorTypes.hpp"
