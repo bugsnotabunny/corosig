@@ -1,4 +1,4 @@
-#include "corosig/Parallel.hpp"
+#include "corosig/concurrency/Parallel.hpp"
 
 #include "corosig/Coro.hpp"
 #include "corosig/ErrorTypes.hpp"

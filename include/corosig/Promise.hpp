@@ -92,7 +92,7 @@ public:
 
     void await_suspend(std::coroutine_handle<> h) noexcept {
       assert(*m_state != nullptr);
-      m_state.value->m_waiting_coro = h;
+      m_state.value->waiting_coro = h;
     }
 
     T await_resume() noexcept {

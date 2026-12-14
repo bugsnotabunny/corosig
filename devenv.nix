@@ -62,6 +62,12 @@
       ];
     };
 
+    coverage.module = { pkgs, ... }: {
+      packages = with pkgs; [
+        grcov
+      ];
+    };
+
     dev = {
       extends = [
         "caches"
@@ -69,6 +75,7 @@
         "clang"
         "codestyle"
         "debuggers"
+        "coverage"
       ];
     };
   };

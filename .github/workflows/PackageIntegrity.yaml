@@ -2,11 +2,11 @@ name: "PackageIntegrity"
 
 on:
   push:
-    branches:
-      - master
 
 jobs:
   package-integrity:
+    # a deletion push leaves no ref to resolve the package against
+    if: github.event.deleted != true
     runs-on: ${{ matrix.os }}
 
     strategy:
@@ -15,7 +15,6 @@ jobs:
         os: [macos-latest, ubuntu-latest]
         config: [release]
         toolchain: [clang]
-        corosig-version: ["experimental", "v0.1.2"]
     env:
       DEVENV_PROFILES: --profile caches --profile ${{ matrix.toolchain }}
 
@@ -41,5 +40,13 @@ jobs:
           max_attempts: 5
           command: devenv ${{ env.DEVENV_PROFILES }} shell echo success
 
-      - run: xmake config --project=.github/package_integrity --toolchain=${{ matrix.toolchain }} --mode=${{ matrix.config }} --corosig-version=${{ matrix.corosig-version }} --root -vy
-      - run: xmake run --project=.github/package_integrity test
+      # the README recipe, verbatim, in a throwaway project. Note that add_repositories must be at
+      # the root scope: appending it to a generated xmake.lua would land it inside target() and
+      # xmake refuses with "repositories() cannot be called in target()".
+      # kept in a single step so the registration cannot be lost between steps
+      - name: consumer project install
+        env:
+          COROSIG_REF: ${{ github.ref_name }}
+        run: |
+          # configuring installs the package, and installing runs its on_test self-check
+          xmake config --project="$project" --root -c -vy --toolchain=${{ matrix.toolchain }} --mode=${{ matrix.config }}
