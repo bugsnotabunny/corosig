@@ -13,6 +13,7 @@ namespace corosig {
 template <typename... ALTS>
 struct Variant : std::variant<ALTS...> {
 private:
+  /// @cond internal
   /// @brief Check if type lists contain same types (possibly in different order)
   template <typename... ALTS_OTHER>
   struct IsSameListButShuffled {
@@ -22,6 +23,7 @@ private:
                                  boost::mp11::mp_bind_front<boost::mp11::mp_contains,
                                                             boost::mp11::mp_list<ALTS...>>>::value;
   };
+  /// @endcond
 
 public:
   using std::variant<ALTS...>::variant;
@@ -90,10 +92,12 @@ private:
     });
   }
 
+  /// @cond internal
   template <typename... FS>
   struct Overloaded : FS... {
     using FS::operator()...;
   };
+  /// @endcond
 };
 
 } // namespace corosig

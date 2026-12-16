@@ -29,9 +29,6 @@ struct Ok<void> {};
 template <typename T>
 Ok(T const &) -> Ok<T const &>;
 
-template <typename T>
-Ok(T &&) -> Ok<T &&>;
-
 Ok() -> Ok<void>;
 
 /// @brief Type sugar for constructing a Result with error inside. This is the only way to make an
@@ -48,17 +45,16 @@ struct Failure {
 template <typename T>
 Failure(T const &) -> Failure<T const &>;
 
-template <typename T>
-Failure(T &&) -> Failure<T &&>;
-
 /// @brief A value or an error
 template <typename R, typename E>
 struct [[nodiscard]] Result {
+  /// @cond internal
   struct EStorage {
     E err;
   };
   struct Nullopt {};
   struct Void {};
+  /// @endcond
 
   using RWrapVoid = std::conditional_t<std::same_as<R, void>, Void, R>;
   using RStorage = std::conditional_t<std::is_reference_v<R>,

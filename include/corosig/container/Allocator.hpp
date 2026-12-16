@@ -51,16 +51,9 @@ public:
   void deallocate(void *ptr) noexcept;
 
 private:
-  struct BlockMetadata {
-    void *get_mem() noexcept;
-    void default_initialize() noexcept;
-
-    uint32_t blocks_before : 31;
-    bool is_used : 1 = false;
-    uint32_t blocks_owned;
-    uint32_t prev_free_block_idx = INVALID_IDX;
-    uint32_t next_free_block_idx = INVALID_IDX;
-  };
+  /// @cond internal
+  struct BlockMetadata;
+  /// @endcond
 
   void set_blocks_owned(size_t idx, uint32_t value) noexcept;
   size_t blocks_amount() const noexcept;

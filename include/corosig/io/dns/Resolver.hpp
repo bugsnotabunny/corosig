@@ -109,6 +109,7 @@ struct CachelessResolver {
   }
 
 private:
+  /// @cond internal
   template <typename IP>
   struct RDataMatcher;
 
@@ -150,6 +151,7 @@ private:
 
     std::span<ResolvedAddress<IP>> out;
   };
+  /// @endcond
 
   template <typename IP>
   Fut<size_t, Error<AllocationError, SyscallError, ResolveError>>

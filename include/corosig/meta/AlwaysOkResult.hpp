@@ -14,7 +14,9 @@ namespace corosig {
 template <typename R>
 struct AlwaysOkResult {
 private:
+  /// @cond internal
   struct Void {};
+  /// @endcond
 
   using WrapVoidR = std::conditional_t<std::same_as<R, void>, Void, R>;
 

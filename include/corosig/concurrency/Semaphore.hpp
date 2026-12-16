@@ -19,6 +19,7 @@ namespace corosig {
 /// @brief Synchronization primitive which helps to limit application parallelism which is usefull
 ///        to avoid resources exhaustion
 struct Semaphore {
+  /// @cond internal
   struct BaseAwaiter : CoroListNode {
     BaseAwaiter(Semaphore &semaphore, size_t units) noexcept;
 
@@ -39,6 +40,7 @@ struct Semaphore {
     size_t units;
     std::coroutine_handle<> waiting_coro = nullptr;
   };
+  /// @endcond
 
 public:
   /// @brief Releases acquired units from semaphore when destroyed

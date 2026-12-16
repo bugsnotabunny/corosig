@@ -33,6 +33,7 @@ template <typename T>
   requires(std::is_nothrow_move_constructible_v<T>)
 struct Promise {
 private:
+  /// @cond internal
   struct State : CoroListNode {
     State(Reactor &r) noexcept
         : reactor{r} {
@@ -63,6 +64,7 @@ private:
     [[no_unique_address]] std::optional<T> value = std::nullopt;
     [[no_unique_address]] uint8_t refcount = 1;
   };
+  /// @endcond
 
 public:
   struct [[nodiscard("forgot to await?")]] Awaiter {
