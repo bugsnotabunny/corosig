@@ -289,6 +289,7 @@ struct [[nodiscard("forgot to await?")]] Fut {
   }
 
 private:
+  /// @cond internal
   template <bool PRESERVE_RESULT>
   struct Awaiter {
     Awaiter(Awaiter const &) = delete;
@@ -324,6 +325,7 @@ private:
 
     Fut &m_future;
   };
+  /// @endcond
 
   explicit Fut(std::coroutine_handle<promise_type> handle) noexcept
       : m_handle{handle} {

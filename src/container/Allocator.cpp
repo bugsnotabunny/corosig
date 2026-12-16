@@ -95,6 +95,17 @@ struct AsanUnpoisonGuard {
 
 namespace corosig {
 
+struct Allocator::BlockMetadata {
+  void *get_mem() noexcept;
+  void default_initialize() noexcept;
+
+  uint32_t blocks_before : 31;
+  bool is_used : 1 = false;
+  uint32_t blocks_owned;
+  uint32_t prev_free_block_idx = INVALID_IDX;
+  uint32_t next_free_block_idx = INVALID_IDX;
+};
+
 Allocator::Allocator(std::span<char> mem) noexcept
     : m_mem{mem} {
   static_assert(std::has_single_bit(BLOCK_SIZE),
