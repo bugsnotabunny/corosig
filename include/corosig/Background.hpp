@@ -124,19 +124,9 @@ struct BackgroundCoroutinePromiseType : CoroListNode {
     // future is destroyed
   }
 
-  /// @brief Add this as a CoroListNode into reactor to be executed later
-  void yield_to_reactor() noexcept {
-    m_reactor.schedule(*this);
-  }
-
-  /// @brief Add this SleepListNode into reactor to be executed later, when time comes
-  void queue_to_reactor(SleepListNode &node) noexcept {
-    m_reactor.schedule_when_time_passes(node);
-  }
-
-  /// @brief Add this PollListNode into reactor to be executed later, when event becomes available
-  void poll_to_reactor(PollListNode &node) noexcept {
-    m_reactor.schedule_when_ready(node);
+  /// @brief Get a reference to an underlying reactor
+  Reactor &reactor() noexcept {
+    return m_reactor;
   }
 
   /// @note C++20 coroutine's required method. For more detailed explanation check

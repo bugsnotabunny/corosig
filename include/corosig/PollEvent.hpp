@@ -24,7 +24,8 @@ struct [[nodiscard("forgot to await?")]] PollEvent : PollListNode {
   template <typename PROMISE>
   void await_suspend(std::coroutine_handle<PROMISE> h) noexcept {
     waiting_coro = h;
-    h.promise().poll_to_reactor(*this);
+    auto &promise = h.promise();
+    promise.reactor().schedule_when_ready(*this);
   }
 
   static void await_resume() noexcept {
