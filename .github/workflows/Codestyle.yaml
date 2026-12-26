@@ -22,7 +22,7 @@ jobs:
           name: devenv
 
       - name: devenv.sh install
-        run: nix profile add nixpkgs#devenv
+        run: nix profile add github:NixOS/nixpkgs/nixos-26.11#devenv
         shell: bash
 
       - name: devenv.sh evaluation
