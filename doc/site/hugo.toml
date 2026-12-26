@@ -1,0 +1,54 @@
+baseURL = "https://bugsnotabunny.github.io/corosig/"
+locale = "en-us"
+title = "Corosig"
+
+# doxybook2's Files directory tree: hidden, headers are listed flat.
+ignoreFiles = ["/api/Files/dir_.*\\.md$"]
+
+# Hextra via Hugo Modules (replaces the themes/hextra git clone).
+# Mounts merge two content roots: content/ (hand-written) and build/content/
+# (generated API/guides trees); explicit mounts replace the defaults for the
+# site module, so assets/layouts are declared too.
+[module]
+[[module.mounts]]
+source = "content"
+target = "content"
+[[module.mounts]]
+source = "build/content"
+target = "content"
+[[module.mounts]]
+source = "assets"
+target = "assets"
+[[module.mounts]]
+source = "layouts"
+target = "layouts"
+[[module.imports]]
+path = "github.com/imfing/hextra"
+
+[params]
+[params.navbar]
+displayTitle = true
+displayLogo = false
+width = "full"
+[params.page]
+# API reference tables need the room
+width = "full"
+[params.footer]
+width = "full"
+
+[menus]
+[[menus.main]]
+name = "GitHub"
+url = "https://github.com/bugsnotabunny/corosig"
+weight = 1
+[menus.main.params]
+icon = "github"
+
+[markup]
+[markup.goldmark]
+[markup.goldmark.renderer]
+# doxybook2 emits raw HTML (<br>, anchors) inside its markdown
+unsafe = true
+[markup.goldmark.parser.attribute]
+# heading {#id} attributes in hand-written markdown
+block = true

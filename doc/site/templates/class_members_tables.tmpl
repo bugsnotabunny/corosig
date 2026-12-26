@@ -1,0 +1,273 @@
+{% set ctorName = last(stripNamespace(name)) %}
+{%- if exists("publicFunctions") or exists("publicAttributes") or exists("publicTypes") or exists("publicClasses") or exists("protectedFunctions") or exists("protectedAttributes") or exists("protectedTypes") or exists("protectedClasses") or exists("baseClasses") %}## Class synopsis
+
+```cpp
+{% if exists("templateParams") %}template <{% for p in templateParams %}{{p.typePlain}}{% if p.name != "" %} {{p.name}}{% endif %}{% if existsIn(p, "defvalPlain") %} = {{p.defvalPlain}}{% endif %}{% if not loop.is_last %}, {% endif %}{% endfor %}>
+{% endif %}{{kind}} {{name}}{% if exists("baseClasses") %} : {% for b in baseClasses %}{{b.name}}{% if not loop.is_last %}, {% endif %}{% endfor %}{% endif %} /*XREQ*/ {
+{% if exists("publicTypes") -%}
+{% for child in publicTypes -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if child.kind == "enum" %}enum {% else %}using {% endif %}/*X*/{{child.name}}{% if child.kind == "using" %} = {{child.typePlain}}{% endif %};
+{% endfor -%}
+{% endif -%}
+{% if exists("baseClasses") -%}
+{% for base in baseClasses -%}
+{% if existsIn(base, "publicTypes") -%}
+{% set bname = last(stripNamespace(base.name)) -%}
+{% for child in base.publicTypes -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if child.kind == "enum" %}enum {% else %}using {% endif %}/*X*/{{child.name}}{% if child.kind == "using" %} = {{child.typePlain}}{% endif %};
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("publicClasses") -%}
+{% for child in publicClasses -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {{child.kind}} /*X*/{{ last(stripNamespace(child.name)) }};
+{% endfor -%}
+{% endif -%}
+{% if exists("baseClasses") -%}
+{% for base in baseClasses -%}
+{% if existsIn(base, "publicClasses") -%}
+{% set bname = last(stripNamespace(base.name)) -%}
+{% for child in base.publicClasses -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {{child.kind}} /*X*/{{ last(stripNamespace(child.name)) }};
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("publicAttributes") -%}
+{% for child in publicAttributes -%}
+{% if child.static and replace(child.definition, "constexpr ", "") != child.definition -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  static constexpr {{child.typePlain}} /*X*/{{child.name}}{% if existsIn(child, "initializer") %} {{child.initializer}}{% endif %};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("baseClasses") -%}
+{% for base in baseClasses -%}
+{% if existsIn(base, "publicAttributes") -%}
+{% set bname = last(stripNamespace(base.name)) -%}
+{% for child in base.publicAttributes -%}
+{% if child.static and replace(child.definition, "constexpr ", "") != child.definition and child.name != bname -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  static constexpr {{child.typePlain}} /*X*/{{child.name}}{% if existsIn(child, "initializer") %} {{child.initializer}}{% endif %};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("publicAttributes") -%}
+{% for child in publicAttributes -%}
+{% if child.static and child.const and replace(child.definition, "constexpr ", "") == child.definition -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  static const {{child.typePlain}} /*X*/{{child.name}}{% if existsIn(child, "initializer") %} {{child.initializer}}{% endif %};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("baseClasses") -%}
+{% for base in baseClasses -%}
+{% if existsIn(base, "publicAttributes") -%}
+{% set bname = last(stripNamespace(base.name)) -%}
+{% for child in base.publicAttributes -%}
+{% if child.static and child.const and replace(child.definition, "constexpr ", "") == child.definition and child.name != bname -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  static const {{child.typePlain}} /*X*/{{child.name}}{% if existsIn(child, "initializer") %} {{child.initializer}}{% endif %};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("publicAttributes") -%}
+{% for child in publicAttributes -%}
+{% if child.static and not child.const and replace(child.definition, "constexpr ", "") == child.definition -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  static {{child.typePlain}} /*X*/{{child.name}}{% if existsIn(child, "initializer") %} {{child.initializer}}{% endif %};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("baseClasses") -%}
+{% for base in baseClasses -%}
+{% if existsIn(base, "publicAttributes") -%}
+{% set bname = last(stripNamespace(base.name)) -%}
+{% for child in base.publicAttributes -%}
+{% if child.static and not child.const and replace(child.definition, "constexpr ", "") == child.definition and child.name != bname -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  static {{child.typePlain}} /*X*/{{child.name}}{% if existsIn(child, "initializer") %} {{child.initializer}}{% endif %};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("publicFunctions") -%}
+{% for child in publicFunctions -%}
+{% if child.name == ctorName -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if child.explicit %}explicit {% endif %}{% if replace(child.definition, "constexpr ", "") != child.definition %}constexpr {% endif %}{% if replace(child.definition, "consteval ", "") != child.definition %}consteval {% endif %}/*X*/{{child.name}}{{child.argsString}};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("publicFunctions") -%}
+{% for child in publicFunctions -%}
+{% if child.name != ctorName and replace(child.name, "~", "") == child.name and replace(child.name, "operator", "") == child.name and child.static -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if existsIn(child, "templateParams") %}template <{% for tp in child.templateParams %}{{tp.typePlain}}{% if tp.name != "" %} {{tp.name}}{% endif %}{% if existsIn(tp, "defvalPlain") %} = {{tp.defvalPlain}}{% endif %}{% if not loop.is_last %}, {% endif %}{% endfor %}> {% endif %}static {% if child.virtual %}virtual {% endif %}{% if replace(child.definition, "constexpr ", "") != child.definition %}constexpr {% endif %}{% if replace(child.definition, "consteval ", "") != child.definition %}consteval {% endif %}{{child.typePlain}} /*X*/{{child.name}}{{child.argsString}};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("baseClasses") -%}
+{% for base in baseClasses -%}
+{% if existsIn(base, "publicFunctions") -%}
+{% set bname = last(stripNamespace(base.name)) -%}
+{% for child in base.publicFunctions -%}
+{% if child.name != ctorName and replace(child.name, "~", "") == child.name and replace(child.name, "operator", "") == child.name and child.static and child.name != bname -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if existsIn(child, "templateParams") %}template <{% for tp in child.templateParams %}{{tp.typePlain}}{% if tp.name != "" %} {{tp.name}}{% endif %}{% if existsIn(tp, "defvalPlain") %} = {{tp.defvalPlain}}{% endif %}{% if not loop.is_last %}, {% endif %}{% endfor %}> {% endif %}static {% if child.virtual %}virtual {% endif %}{% if replace(child.definition, "constexpr ", "") != child.definition %}constexpr {% endif %}{% if replace(child.definition, "consteval ", "") != child.definition %}consteval {% endif %}{{child.typePlain}} /*X*/{{child.name}}{{child.argsString}};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("publicFunctions") -%}
+{% for child in publicFunctions -%}
+{% if child.name != ctorName and replace(child.name, "~", "") == child.name and replace(child.name, "operator", "") == child.name and not child.static -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if existsIn(child, "templateParams") %}template <{% for tp in child.templateParams %}{{tp.typePlain}}{% if tp.name != "" %} {{tp.name}}{% endif %}{% if existsIn(tp, "defvalPlain") %} = {{tp.defvalPlain}}{% endif %}{% if not loop.is_last %}, {% endif %}{% endfor %}> {% endif %}{% if child.virtual %}virtual {% endif %}{% if replace(child.definition, "constexpr ", "") != child.definition %}constexpr {% endif %}{% if replace(child.definition, "consteval ", "") != child.definition %}consteval {% endif %}{{child.typePlain}} /*X*/{{child.name}}{{child.argsString}};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("baseClasses") -%}
+{% for base in baseClasses -%}
+{% if existsIn(base, "publicFunctions") -%}
+{% set bname = last(stripNamespace(base.name)) -%}
+{% for child in base.publicFunctions -%}
+{% if child.name != ctorName and replace(child.name, "~", "") == child.name and replace(child.name, "operator", "") == child.name and not child.static and child.name != bname -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if child.virtual %}virtual {% endif %}{% if replace(child.definition, "constexpr ", "") != child.definition %}constexpr {% endif %}{% if replace(child.definition, "consteval ", "") != child.definition %}consteval {% endif %}{{child.typePlain}} /*X*/{{child.name}}{{child.argsString}};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("publicFunctions") -%}
+{% for child in publicFunctions -%}
+{% if replace(child.name, "operator", "") != child.name -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if existsIn(child, "templateParams") %}template <{% for tp in child.templateParams %}{{tp.typePlain}}{% if tp.name != "" %} {{tp.name}}{% endif %}{% if existsIn(tp, "defvalPlain") %} = {{tp.defvalPlain}}{% endif %}{% if not loop.is_last %}, {% endif %}{% endfor %}> {% endif %}{% if child.static %}static {% endif %}{% if child.virtual %}virtual {% endif %}{% if replace(child.definition, "constexpr ", "") != child.definition %}constexpr {% endif %}{% if replace(child.definition, "consteval ", "") != child.definition %}consteval {% endif %}{{child.typePlain}} /*X*/{{child.name}}{{child.argsString}};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("baseClasses") -%}
+{% for base in baseClasses -%}
+{% if existsIn(base, "publicFunctions") -%}
+{% set bname = last(stripNamespace(base.name)) -%}
+{% for child in base.publicFunctions -%}
+{% if replace(child.name, "operator", "") != child.name and child.name != bname -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if child.static %}static {% endif %}{% if replace(child.definition, "constexpr ", "") != child.definition %}constexpr {% endif %}{% if replace(child.definition, "consteval ", "") != child.definition %}consteval {% endif %}{% if child.virtual %}virtual {% endif %}{{child.typePlain}} /*X*/{{child.name}}{{child.argsString}};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("publicAttributes") -%}
+{% for child in publicAttributes -%}
+{% if not child.static -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if child.static %}static {% endif %}{{child.typePlain}} /*X*/{{child.name}}{% if existsIn(child, "initializer") %} {{child.initializer}}{% endif %};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("baseClasses") -%}
+{% for base in baseClasses -%}
+{% if existsIn(base, "publicAttributes") -%}
+{% set bname = last(stripNamespace(base.name)) -%}
+{% for child in base.publicAttributes -%}
+{% if not child.static and child.name != bname -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if child.static %}static {% endif %}{{child.typePlain}} /*X*/{{child.name}}{% if existsIn(child, "initializer") %} {{child.initializer}}{% endif %};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("protectedTypes") -%}
+{% for child in protectedTypes -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if child.kind == "enum" %}enum {% else %}using {% endif %}/*X*/{{child.name}}{% if child.kind == "using" %} = {{child.typePlain}}{% endif %};
+{% endfor -%}
+{% endif -%}
+{% if exists("protectedClasses") -%}
+{% for child in protectedClasses -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {{child.kind}} /*X*/{{ last(stripNamespace(child.name)) }};
+{% endfor -%}
+{% endif -%}
+{% if exists("protectedAttributes") -%}
+{% for child in protectedAttributes -%}
+{% if child.static and replace(child.definition, "constexpr ", "") != child.definition -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  static constexpr {{child.typePlain}} /*X*/{{child.name}}{% if existsIn(child, "initializer") %} {{child.initializer}}{% endif %};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("protectedAttributes") -%}
+{% for child in protectedAttributes -%}
+{% if child.static and child.const and replace(child.definition, "constexpr ", "") == child.definition -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  static const {{child.typePlain}} /*X*/{{child.name}}{% if existsIn(child, "initializer") %} {{child.initializer}}{% endif %};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("protectedAttributes") -%}
+{% for child in protectedAttributes -%}
+{% if child.static and not child.const and replace(child.definition, "constexpr ", "") == child.definition -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  static {{child.typePlain}} /*X*/{{child.name}}{% if existsIn(child, "initializer") %} {{child.initializer}}{% endif %};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("protectedFunctions") -%}
+{% for child in protectedFunctions -%}
+{% if child.name == ctorName -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if child.explicit %}explicit {% endif %}{% if replace(child.definition, "constexpr ", "") != child.definition %}constexpr {% endif %}{% if replace(child.definition, "consteval ", "") != child.definition %}consteval {% endif %}/*X*/{{child.name}}{{child.argsString}};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("protectedFunctions") -%}
+{% for child in protectedFunctions -%}
+{% if child.name != ctorName and replace(child.name, "~", "") == child.name and replace(child.name, "operator", "") == child.name and child.static -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  static {% if replace(child.definition, "constexpr ", "") != child.definition %}constexpr {% endif %}{% if replace(child.definition, "consteval ", "") != child.definition %}consteval {% endif %}{% if child.virtual %}virtual {% endif %}{{child.typePlain}} /*X*/{{child.name}}{{child.argsString}};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("protectedFunctions") -%}
+{% for child in protectedFunctions -%}
+{% if child.name != ctorName and replace(child.name, "~", "") == child.name and replace(child.name, "operator", "") == child.name and not child.static -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if replace(child.definition, "constexpr ", "") != child.definition %}constexpr {% endif %}{% if replace(child.definition, "consteval ", "") != child.definition %}consteval {% endif %}{% if child.virtual %}virtual {% endif %}{{child.typePlain}} /*X*/{{child.name}}{{child.argsString}};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("protectedFunctions") -%}
+{% for child in protectedFunctions -%}
+{% if replace(child.name, "operator", "") != child.name -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if child.static %}static {% endif %}{% if replace(child.definition, "constexpr ", "") != child.definition %}constexpr {% endif %}{% if replace(child.definition, "consteval ", "") != child.definition %}consteval {% endif %}{% if child.virtual %}virtual {% endif %}{{child.typePlain}} /*X*/{{child.name}}{{child.argsString}};
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+{% if exists("protectedAttributes") -%}
+{% for child in protectedAttributes -%}
+{% if not child.static -%}
+    {% if existsIn(child, "brief") %}  // {{ replace(replace(replace(replace(replace(child.brief, "`", ""), "**", ""), "&", ""), "<", ""), ">", "") }}
+{% endif %}  {% if child.static %}static {% endif %}{{child.typePlain}} /*X*/{{child.name}}{% if existsIn(child, "initializer") %} {{child.initializer}}{% endif %};
+{% endif -%}
+{% endfor -%}
+{% endif -%}};
+```
+{% endif %}

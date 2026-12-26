@@ -1,0 +1,79 @@
+# Builds the documentation website (doc/site: doxygen -> doxybook2 -> hugo via
+# `xmake docs`) and deploys it to GitHub Pages. The site's baseURL assumes the
+# /corosig/ project-page subpath, so Pages settings must stay on "GitHub Actions".
+name: Deploy documentation website
+
+on:
+  push:
+    branches: ["develop"]
+
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  # Build job
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      DEVENV_PROFILES: --profile caches --profile codestyle
+
+    defaults:
+      run:
+        shell: devenv ${{ env.DEVENV_PROFILES }} shell -- bash -e {0}
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+      - uses: cachix/cachix-action@v16
+        with:
+          name: devenv
+
+      - name: devenv.sh install
+        run: nix profile add github:NixOS/nixpkgs/nixos-26.11#devenv
+        shell: bash
+
+      - name: devenv.sh evaluation
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 10
+          max_attempts: 5
+          command: devenv ${{ env.DEVENV_PROFILES }} shell echo success
+
+      # codestyle provides doxygen, hugo, go, uv and the packaged doxybook2.
+      # Run the pipeline twice: a cold uv cache makes a fraction of the
+      # per-file `uvx clang-format-docs` jobs race and fail; the fmt stage
+      # reports them and stays unstamped, so the second invocation redoes the
+      # formatting (and everything downstream) while skipping xml/md.
+      - name: Build documentation site
+        run: |
+          xmake docs
+          xmake docs
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: doc/site/public
+
+  # Deployment job
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

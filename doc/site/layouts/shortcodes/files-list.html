@@ -1,0 +1,7 @@
+{{/* Lists the generated header pages of the Files section (content lives in
+    the build/content root; directory pages are dropped via ignoreFiles). */}}
+<ul>
+{{- range .Page.RegularPages.ByTitle }}
+    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+{{- end }}
+</ul>

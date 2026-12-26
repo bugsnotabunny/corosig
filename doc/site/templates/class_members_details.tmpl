@@ -1,0 +1,148 @@
+{% set ctorName = last(stripNamespace(name)) %}
+{% if exists("publicTypes") %}## Public Types Documentation
+
+{% for child in publicTypes %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}
+
+{% if exists("protectedTypes") %}## Protected Types Documentation
+
+{% for child in protectedTypes %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}
+
+{% if exists("publicSlots") %}## Public Slots Documentation
+
+{% for child in publicSlots %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}
+
+{% if exists("protectedSlots") %}## Protected Slots Documentation
+
+{% for child in protectedSlots %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}
+
+{% if exists("publicSignals") %}## Public Signals Documentation
+
+{% for child in publicSignals %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}
+
+{% if exists("protectedSignals") %}## Protected Signals Documentation
+
+{% for child in protectedSignals %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}
+
+{% if exists("publicEvents") %}## Public Events Documentation
+
+{% for child in publicEvents %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}
+
+{% if exists("protectedEvents") %}## Protected Events Documentation
+
+{% for child in protectedEvents %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}
+
+{% if exists("publicJavaenumconstants") %}## Enum Constants Documentation
+
+{% for child in publicJavaenumconstants %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}
+
+{% if exists("publicFunctions") %}
+{% set ctorDocDone = false -%}
+{% for child in publicFunctions -%}
+{% if child.name == ctorName -%}
+{% if not ctorDocDone %}## Public Constructors Documentation
+
+{% endif %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% set ctorDocDone = true -%}
+{% endif -%}
+{% endfor -%}
+{% set fnDocDone = false -%}
+{% for child in publicFunctions -%}
+{% if child.name != ctorName and replace(child.name, "~", "") == child.name -%}
+{% if not fnDocDone %}## Public Functions Documentation
+
+{% endif %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% set fnDocDone = true -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+
+{% if exists("protectedFunctions") %}
+{% set pctorDocDone = false -%}
+{% for child in protectedFunctions -%}
+{% if child.name == ctorName -%}
+{% if not pctorDocDone %}## Protected Constructors Documentation
+
+{% endif %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% set pctorDocDone = true -%}
+{% endif -%}
+{% endfor -%}
+{% set pfnDocDone = false -%}
+{% for child in protectedFunctions -%}
+{% if child.name != ctorName and replace(child.name, "~", "") == child.name -%}
+{% if not pfnDocDone %}## Protected Functions Documentation
+
+{% endif %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% set pfnDocDone = true -%}
+{% endif -%}
+{% endfor -%}
+{% endif -%}
+
+{% if exists("publicProperties") %}## Public Property Documentation
+
+{% for child in publicProperties %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}
+
+{% if exists("protectedProperties") %}## Protected Property Documentation
+
+{% for child in protectedProperties %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}
+
+{% if exists("publicAttributes") %}## Public Attributes Documentation
+
+{% for child in publicAttributes %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}
+
+{% if exists("protectedAttributes") %}## Protected Attributes Documentation
+
+{% for child in protectedAttributes %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}
+
+{% if exists("friends") %}## Friends
+
+{% for child in friends %}<a id="{{last(split(child.url, "#"))}}"></a>
+
+{{ render("member_details", child) }}
+{% endfor %}{% endif -%}

@@ -1,0 +1,107 @@
+/* Full-width layout: Hextra hardcodes the content column to 72rem with no
+   param, so lift the cap here (custom.css is concatenated last). */
+:root {
+    --hextra-max-content-width: 100%;
+}
+
+/* Class synopsis block (see templates/class_members_tables.tmpl). The
+   container div/highlight + inline monokai styles replicate Hextra's
+   chroma code blocks, so only the link affordance lives here. */
+pre.corosig-synopsis {
+    overflow-x: auto;
+}
+
+pre.corosig-synopsis a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgb(248 248 242 / 0.25);
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+}
+
+pre.corosig-synopsis a:hover {
+    color: #66d9ef;
+    text-decoration-color: currentcolor;
+}
+
+/* Type cross-references inside the synopsis (tools/highlight-refs.pl):
+   chroma's monokai class-name green, so they pop against the declarations. */
+pre.corosig-synopsis a.tr {
+    color: #a6e22e;
+    font-weight: 500;
+}
+
+/* Accent gradient rule between member documentation sections. The member
+   anchors from the details templates render as <p><a id=...></a></p>; style
+   those wrapper paragraphs, skipping the first member under a heading. */
+p:has(> a[id]:only-child:empty) {
+    margin-block: 2.25rem 0;
+}
+
+p:has(> a[id]:only-child:empty)::before {
+    content: "";
+    display: block;
+    height: 2px;
+    border-radius: 9999px;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(
+        to right,
+        hsl(
+                var(--primary-hue) var(--primary-saturation)
+                    var(--primary-lightness) / 0.85
+            )
+            0%,
+        hsl(
+                var(--primary-hue) var(--primary-saturation)
+                    var(--primary-lightness) / 0.25
+            )
+            40%,
+        transparent 75%
+    );
+}
+
+h2 + p:has(> a[id]:only-child:empty) {
+    margin-block: 0.75rem 0;
+}
+
+h2 + p:has(> a[id]:only-child:empty)::before {
+    content: none;
+}
+
+/* Files-page self anchor sits after the h1 wrapper div, not a heading. */
+div:has(> h1) + p:has(> a[id]:only-child:empty)::before {
+    content: none;
+}
+
+/* Guide cards: the theme's card partial wraps icon/title/subtitle in
+   `mt-auto` so image cards pin their caption to the bottom; for text-only
+   cards that just leaves the titles bottom-aligned in stretched grid rows. */
+.hextra-card > .hx\:mt-auto {
+    margin-top: 0;
+}
+
+/* Resizable left sidebar (see assets/js/sidebar-resize.js). */
+@media (min-width: 768px) {
+    .hextra-sidebar-container {
+        width: var(--corosig-sidebar-width, 16rem) !important;
+    }
+
+    .corosig-sidebar-resize {
+        position: absolute;
+        top: 0;
+        right: -4px;
+        width: 8px;
+        height: 100%;
+        cursor: col-resize;
+        z-index: 40;
+        touch-action: none;
+    }
+
+    .corosig-sidebar-resize:hover,
+    .corosig-sidebar-resize.dragging {
+        background: hsl(
+            var(--primary-hue) var(--primary-saturation)
+                var(--primary-lightness) / 0.35
+        );
+    }
+}
