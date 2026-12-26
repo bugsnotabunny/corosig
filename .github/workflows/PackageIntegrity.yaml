@@ -40,5 +40,15 @@ jobs:
           max_attempts: 5
           command: devenv ${{ env.DEVENV_PROFILES }} shell echo success
 
-      - run: xmake repo --root -a corosig-repo https://github.com/bugsnotabunny/corosig.git ${{ github.ref_name }}
-      - run: xrepo install --root -vy --toolchain=${{ matrix.toolchain }} --mode=${{ matrix.config }} "corosig ${{ github.ref_name }}"
+      # the checked-in consumer project resolves corosig through add_repositories, like the README
+      # recipe, so the registration cannot be lost between steps. both the package definition and the
+      # sources are taken from the repository and ref of this very run
+      - name: consumer project install
+        env:
+          COROSIG_REF: ${{ github.ref_name }}
+          COROSIG_REPO: ${{ github.server_url }}/${{ github.repository }}.git
+        run: |
+          # configuring installs the package, and installing runs its on_test self-check
+          xmake config --project=.github/workflows/package_integrity --root -c -vy \
+            --toolchain=${{ matrix.toolchain }} --mode=${{ matrix.config }} \
+            --corosig-version="$COROSIG_REF" --corosig-repo="$COROSIG_REPO"
