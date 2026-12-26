@@ -1,0 +1,22 @@
+{% include "header" -%}
+
+{% if length(split(url, "#")) > 1 %}<a id="{{last(split(url, "#"))}}"></a>{% endif %}
+
+{% if exists("brief") %}{{brief}}{% endif %}{% if hasDetails %} [More...](#detailed-description){% endif %}
+
+{% include "nonclass_members_tables" -%}
+
+{% if hasDetails %}## Detailed Description
+
+{% include "details" %}{% endif -%}
+
+{% include "nonclass_members_details" -%}
+
+{% if exists("programlisting")%}## Source code
+
+```{{language}}
+{{programlisting}}
+```
+{% endif %}
+
+{% include "footer" %}

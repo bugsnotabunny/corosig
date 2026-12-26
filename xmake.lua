@@ -1,6 +1,38 @@
 add_rules("mode.debug", "mode.coverage", "mode.release", "mode.minsizerel")
 add_rules("plugin.compile_commands.autoupdate", { lsp = "clangd" })
 
+-- documentation website pipeline (implementation: xmake/modules/corosig_docs.lua)
+task("docs")
+    set_menu {
+        usage = "xmake docs [-d DIR]",
+        description = "Build the documentation website (doxygen -> hugo)",
+        options = {
+            {"d", "dest", "string", nil, "hugo output dir (default doc/site/public)"},
+        },
+    }
+    on_run(function ()
+        import("core.base.option")
+        os.setenv("DOCS_MODE", "build")
+        os.setenv("DOCS_DEST", option.get("dest") or "")
+        os.execv("xmake", {"lua", path.join(os.projectdir(), "xmake/modules/corosig_docs.lua")})
+    end)
+task_end()
+
+task("docs-serve")
+    set_menu {
+        usage = "xmake docs-serve",
+        description = "Run the docs pipeline, then hugo server",
+    }
+    on_run(function ()
+        import("core.base.option")
+        os.setenv("DOCS_MODE", "serve")
+        -- extra hugo server flags via environment, e.g.:
+        --   DOCS_ARGS="--port 13199" xmake docs-serve
+        os.setenv("DOCS_ARGS", os.getenv("DOCS_ARGS") or "")
+        os.execv("xmake", {"lua", path.join(os.projectdir(), "xmake/modules/corosig_docs.lua")})
+    end)
+task_end()
+
 option("tests")
     set_default(true)
     set_showmenu(true)

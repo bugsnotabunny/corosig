@@ -51,6 +51,10 @@
         packages = with pkgs; [
           llvmPackages_latest.clang-tools
           doxygen
+          hugo
+          go
+          uv
+          (callPackage ./nix/doxybook2.nix { })
         ];
       };
     };
