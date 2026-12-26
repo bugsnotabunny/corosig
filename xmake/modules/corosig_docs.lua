@@ -345,6 +345,7 @@ local function stage_fmt()
                              os.files(path.join(rawc, "**.md")))
     print(string.format("  docs:fmt formatting %d files " ..
         "(uvx clang-format-docs, may fetch first run)", #files))
+    local ok = #files > 0
     if #files == 0 then
         print("  docs:fmt WARNING: no markdown matched, nothing was formatted!")
     else
@@ -360,13 +361,19 @@ local function stage_fmt()
             end
         end, {total = #files, comax = import("core.base.cpu").number(),
               waiting_indicator = true})
-        if failed > 0 then
+        ok = failed == 0
+        if not ok then
             print(string.format("  docs:fmt WARNING: %d/%d files failed " ..
                 "(uvx cache race? rerun 'xmake docs' to retry them)",
                 failed, #files))
         end
     end
-    touch("fmt")
+    -- only stamp when everything formatted: an unstamped failure makes the
+    -- next run retry the whole pass (and drags stage_content along, which
+    -- is exactly what stale transposed fences want)
+    if ok then
+        touch("fmt")
+    end
 end
 
 local function stage_content()
