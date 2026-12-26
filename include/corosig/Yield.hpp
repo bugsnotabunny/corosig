@@ -17,7 +17,8 @@ struct [[nodiscard("forgot to await?")]] Yield {
 
   template <std::derived_from<CoroListNode> PROMISE>
   void await_suspend(std::coroutine_handle<PROMISE> h) const noexcept {
-    h.promise().yield_to_reactor();
+    auto &promise = h.promise();
+    promise.reactor().schedule(promise);
   }
 
   void await_resume() const noexcept {
